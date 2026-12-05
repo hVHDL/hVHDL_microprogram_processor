@@ -42,6 +42,10 @@ entity microprogram_core is
         ;mproc_out   : out work.microprogram_interface_pkg.microprogram_processor_out_record
         ;mc_output   : out ram_write_in_record
         ;mc_write_in : in ram_write_in_record := init_write_in(address_width(g_data'length), g_data(g_data'low)'length)
+        -- the program ram's write port : a program loaded at run time,
+        -- written while the processor is idle. The lines of
+        -- g_cached_programs stay as g_program had them
+        ;program_write_in : in ram_write_in_record := init_write_in(address_width(g_program'length), g_program(g_program'low)'length)
         ------ instruction entity connection
         ;to_unit  : out execution_unit_in_record
         ;from_unit : in execution_unit_out_record
@@ -135,6 +139,7 @@ begin
                        , instr_pipeline     => instr_pipeline);
 
     mc_output <= ram_write_in;
+    instr_ram_write_in <= program_write_in;
 ----------------------------------------------------------
     u_microprogram_sequencer : entity work.microprogram_sequencer
     generic map(g_program_size => g_program'length, g_instruction_width => instruction_width
